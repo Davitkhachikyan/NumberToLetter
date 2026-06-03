@@ -74,4 +74,45 @@ class NumberToLetterTest extends TestCase
 
         $this->manager->spell(1, 'fr');
     }
+
+    public function test_decimal_numbers(): void
+    {
+        $this->assertSame(
+            'one thousand two hundred thirty-four point thirty-five',
+            $this->manager->spell(1234.35, 'en')
+        );
+        $this->assertSame(
+            'одна тысяча двести тридцать четыре целых тридцать пять',
+            $this->manager->spell('1234.35', 'ru')
+        );
+        $this->assertSame(
+            'одна тысяча двести тридцать четыре целых пятнадцать',
+            $this->manager->spell('1234.15', 'ru')
+        );
+        $this->assertSame(
+            'հազար երկու հարյուր երեսունչորս ամբողջ երեսունհինգ',
+            $this->manager->spell('1234,35', 'hy')
+        );
+        $this->assertSame(
+            'հազար երկու հարյուր երեսունչորս ամբողջ տասնհինգ',
+            $this->manager->spell('1234.15', 'hy')
+        );
+        $this->assertSame(
+            'one thousand two hundred thirty-four point five',
+            $this->manager->spell('1234.05', 'en')
+        );
+        $this->assertSame('zero point thirty-five', $this->manager->spell(0.35, 'en'));
+        $this->assertSame(
+            'minus one thousand two hundred thirty-four point thirty-five',
+            $this->manager->spell(-1234.35, 'en')
+        );
+    }
+
+    public function test_trailing_zero_fraction_is_ignored(): void
+    {
+        $this->assertSame(
+            'one thousand two hundred thirty-four',
+            $this->manager->spell('1234.00', 'en')
+        );
+    }
 }

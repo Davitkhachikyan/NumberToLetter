@@ -45,6 +45,11 @@ class ArmenianConverter extends AbstractConverter
         return 'մինուս ';
     }
 
+    protected function decimalSeparator(): string
+    {
+        return 'ամբողջ';
+    }
+
     protected function convertPositive(int $number): string
     {
         $chunks = $this->chunkByThousands($number);
@@ -84,7 +89,7 @@ class ArmenianConverter extends AbstractConverter
             if ($hundreds === 1) {
                 $parts[] = self::HUNDRED;
             } else {
-                $parts[] = self::DIGITS[$hundreds].self::HUNDRED;
+                $parts[] = self::DIGITS[$hundreds].' '.self::HUNDRED;
             }
 
             $number = $remainder;

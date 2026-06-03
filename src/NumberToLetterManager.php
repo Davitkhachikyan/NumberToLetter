@@ -46,9 +46,18 @@ class NumberToLetterManager
     public function spell($number, ?string $lang = null): string
     {
         $lang = $this->resolveLanguage($lang);
-        $integer = $this->normalizeNumber($number);
+        $parsed = $this->parseNumber($number);
+        $converter = $this->converters[$lang];
 
-        return $this->converters[$lang]->convert($integer);
+        if ($parsed->hasFraction()) {
+            $integer = $parsed->negative ? -$parsed->integer : $parsed->integer;
+
+            return $converter->convertWithFraction($integer, $parsed->fractional);
+        }
+
+        $integer = $parsed->negative ? -$parsed->integer : $parsed->integer;
+
+        return $converter->convert($integer);
     }
 
     /**
@@ -104,22 +113,83 @@ class NumberToLetterManager
     /**
      * @param  int|float|string  $number
      */
-    private function normalizeNumber($number): int
+    private function parseNumber($number): ParsedNumber
     {
+        $negative = false;
+
         if (is_string($number)) {
-            $number = trim(str_replace([' ', ','], ['', '.'], $number));
-
-            if ($number === '' || ! is_numeric($number)) {
-                throw new \InvalidArgumentException('Number must be numeric.');
-            }
-
-            $number = str_contains($number, '.') ? (float) $number : (int) $number;
+            return $this->parseNumberString($number);
         }
 
-        if (is_float($number) && floor($number) !== $number) {
-            throw new \InvalidArgumentException('Only whole numbers are supported.');
+        if (is_float($number)) {
+            $negative = $number < 0;
+            $number = $this->floatToString(abs($number));
+
+            return $this->parseNumberString(($negative ? '-' : '').$number);
         }
 
-        return (int) $number;
+        $negative = $number < 0;
+
+        return new ParsedNumber(abs((int) $number), null, $negative);
+    }
+
+    private function parseNumberString(string $number): ParsedNumber
+    {
+        $number = trim(str_replace(' ', '', $number));
+
+        if ($number === '' || ! preg_match('/^-?[\d.,]+$/', $number)) {
+            throw new \InvalidArgumentException('Number must be numeric.');
+        }
+
+        $negative = str_starts_with($number, '-');
+
+        if ($negative) {
+            $number = substr($number, 1);
+        }
+
+        $number = $this->normalizeDecimalSeparators($number);
+
+        if (! str_contains($number, '.')) {
+            return new ParsedNumber((int) $number, null, $negative);
+        }
+
+        [$integerPart, $fractionalPart] = explode('.', $number, 2);
+
+        if ($integerPart === '') {
+            $integerPart = '0';
+        }
+
+        return new ParsedNumber(
+            (int) $integerPart,
+            $fractionalPart === '' ? null : $fractionalPart,
+            $negative
+        );
+    }
+
+    private function normalizeDecimalSeparators(string $number): string
+    {
+        $dotCount = substr_count($number, '.');
+        $commaCount = substr_count($number, ',');
+
+        if ($dotCount > 0 && $commaCount > 0) {
+            $number = str_replace(',', '', $number);
+
+            return $number;
+        }
+
+        if ($commaCount === 1 && $dotCount === 0) {
+            return str_replace(',', '.', $number);
+        }
+
+        if ($commaCount > 0 && $dotCount === 0) {
+            return str_replace(',', '', $number);
+        }
+
+        return $number;
+    }
+
+    private function floatToString(float $number): string
+    {
+        return rtrim(rtrim(sprintf('%.10F', $number), '0'), '.');
     }
 }

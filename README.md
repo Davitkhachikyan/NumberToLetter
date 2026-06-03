@@ -50,6 +50,8 @@ use DavidKhachikyan\NumberToLetter\Facades\NumberToLetter;
 NumberToLetter::spell(123, 'en');   // "one hundred twenty-three"
 NumberToLetter::spell(123, 'ru');   // "сто двадцать три"
 NumberToLetter::spell(123, 'hy');   // "հարյուր քսաներեք"
+NumberToLetter::spell(1234.35, 'en'); // "one thousand two hundred thirty-four point thirty-five"
+NumberToLetter::spell('1234,35', 'ru'); // European decimal comma
 ```
 
 ### Dependency injection
@@ -79,11 +81,13 @@ app('number-to-letter')->spell(1000, 'ru'); // "одна тысяча"
 | `ru` | `russian`, `rus` |
 | `hy` | `armenian`, `arm`, `am` |
 
-Negative integers are supported (`minus` / `минус` / `մինուս`).
+Negative numbers are supported (`minus` / `минус` / `մինուս`).
+
+Decimal numbers are supported (e.g. `1234.35` or `"1234,35"`). The fractional part uses locale-specific separators: `point` (English), `целых` (Russian), `ամբողջ` (Armenian).
 
 ## Limits
 
-Whole numbers only, up to 999 trillion (15 digits). Decimal values throw an exception.
+Integers up to 999 trillion (15 digits). Up to 9 fractional digits.
 
 ## Testing
 

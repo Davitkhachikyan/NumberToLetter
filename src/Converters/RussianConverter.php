@@ -49,6 +49,11 @@ class RussianConverter extends AbstractConverter
         return 'минус ';
     }
 
+    protected function decimalSeparator(): string
+    {
+        return 'целых';
+    }
+
     protected function convertPositive(int $number): string
     {
         $chunks = $this->chunkByThousands($number);

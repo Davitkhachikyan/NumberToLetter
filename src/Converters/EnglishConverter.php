@@ -38,6 +38,11 @@ class EnglishConverter extends AbstractConverter
         return 'minus ';
     }
 
+    protected function decimalSeparator(): string
+    {
+        return 'point';
+    }
+
     protected function convertPositive(int $number): string
     {
         $chunks = $this->chunkByThousands($number);
