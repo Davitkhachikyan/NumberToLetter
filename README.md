@@ -4,29 +4,9 @@ Laravel package that converts numbers to words in **English**, **Russian**, and 
 
 ## Installation
 
-Stable release (after Packagist has synced your git tag):
-
 ```bash
-composer require davidkhachikyan/number-to-letter:^1.0
+composer require davidkhachikyan/number-to-letter
 ```
-
-If Composer reports *"Could not find a version matching minimum-stability (stable)"*, Packagist only sees `dev-main` so far. Either:
-
-1. Open [the package on Packagist](https://packagist.org/packages/davidkhachikyan/number-to-letter) and click **Update**, then run the command above again (requires a `v1.0.0` tag on GitHub), or
-2. Install the development version until the tag is indexed:
-
-```bash
-composer require davidkhachikyan/number-to-letter:dev-main
-```
-
-To publish a stable version, tag the release and push it:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-Then trigger **Update** on Packagist (or set up the [Packagist GitHub webhook](https://packagist.org/about#how-to-update-packages)).
 
 Laravel auto-discovers the service provider. Optional config:
 
@@ -96,15 +76,6 @@ composer install
 composer test
 ```
 
-Add to `composer.json` scripts:
-
-```json
-"scripts": {
-    "test": "phpunit"
-}
-```
-
 ## License
 
 MIT
-# NumberToLetter
